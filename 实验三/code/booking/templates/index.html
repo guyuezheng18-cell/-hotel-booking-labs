@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>酒店预订系统</title><link rel="stylesheet" href="{{ url_for('static',filename='screen.css') }}">
+</head><body>
+<header><strong>酒店预订系统</strong><span id="identity"></span><button id="logout" hidden>退出登录</button></header>
+<main>
+<section id="auth"><h1>登录酒店预订系统</h1><form id="login">
+<label>登录名<input name="username" autocomplete="username" required></label>
+<label>密码<input type="password" name="password" required autocomplete="current-password"></label>
+<div><button value="login">登录</button> <button class="secondary" value="register">注册顾客账号</button></div>
+</form></section>
+<section id="workspace" hidden><div class="layout"><nav aria-label="功能" id="menu"></nav>
+<article><h1 id="title"></h1><p id="help"></p><form id="operation"></form>
+<div id="recovery"></div><section id="result" aria-live="polite"></section></article></div></section>
+<p id="feedback" role="status"></p>
+</main>
+<script id="config" type="application/json">{{ config_data|tojson }}</script>
+<script src="{{ url_for('static',filename='workspace.js') }}"></script></body></html>

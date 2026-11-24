@@ -1,0 +1,153 @@
+:root {
+  font-family: "Microsoft YaHei", system-ui, sans-serif;
+  color: #222d32;
+  background: #f7f7f3;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  background: #173e41;
+  color: white;
+  padding: 15px 5%;
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+header span {
+  margin-left: auto;
+}
+main {
+  max-width: 1180px;
+  margin: 24px auto;
+  padding: 0 18px;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+#auth {
+  max-width: 420px;
+  margin: 8vh auto;
+  background: white;
+  padding: 32px;
+  border: 1px solid #cfd7d2;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 24px;
+}
+nav {
+  align-self: start;
+  display: grid;
+  gap: 3px;
+}
+nav button,
+.secondary {
+  background: white;
+  color: #17484a;
+  border: 1px solid #c5d3cc;
+}
+nav button {
+  text-align: left;
+}
+nav button[aria-current="true"] {
+  background: #235a58;
+  color: white;
+}
+article {
+  padding: 24px;
+  background: white;
+  border: 1px solid #d2dad6;
+  min-width: 0;
+}
+form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.9rem;
+}
+#login label {
+  width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+input,
+select {
+  border: 1px solid #a6b6af;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  background: #215855;
+  color: white;
+  border: 1px solid transparent;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+#feedback,
+#recovery {
+  overflow-wrap: anywhere;
+  color: #94441b;
+}
+#feedback:empty,
+#help:empty {
+  display: none;
+}
+#result {
+  margin-top: 20px;
+}
+.card {
+  border-top: 1px solid #d5dfda;
+  padding: 12px 0;
+}
+.card p {
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.actions button {
+  font-size: 0.85rem;
+}
+details {
+  margin: 0.5rem 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f4f6f3;
+  padding: 10px;
+}
+@media (max-width: 750px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    white-space: nowrap;
+  }
+}
