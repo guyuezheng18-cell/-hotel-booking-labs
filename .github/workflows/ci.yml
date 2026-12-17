@@ -33,7 +33,9 @@ jobs:
           python-version: "3.12"
 
       - name: 安装项目和测试依赖
-        run: python -m pip install -r requirements.txt "pytest>=8,<10" "coverage>=7,<8"
+        run: >-
+          python -m pip install -r requirements.txt
+          "pytest>=8,<10" "coverage>=7,<8" "hypothesis==6.177.1"
 
       # 对整个单元测试目录运行 pytest，新增用例会自动纳入。
       - name: 运行实验四全部单元测试
@@ -44,6 +46,12 @@ jobs:
       # 只统计单元测试执行的两个领域模块，避免后续回归测试影响覆盖率。
       - name: 检查领域模块综合覆盖率达到 80%
         run: python -m coverage report -m --precision=2 --fail-under=80
+
+      - name: 复查改订时限、总预算和失败日志
+        run: python -m pytest -v ../../实验四/test/integration/test_repaired_cases.py
+
+      - name: 复查 500 组极端日期
+        run: python -m pytest -q -s ../../实验四/test/fuzz/test_calendar_fuzz.py
 
       - name: 运行实验三 Python 回归测试
         run: python -m pytest -q tests
