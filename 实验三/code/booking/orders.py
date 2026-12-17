@@ -161,7 +161,7 @@ def unique_booking(ctx, plan, exclude=""):
 
 
 def save_revision(ctx, order_id, number, plan, rows):
-    """记录不可覆盖的方案和逐晚价格，把各条明细关联到实际库存占用。"""
+    """写入方案、库存和逐晚价格，全部写完后确定本版的保存时刻。"""
     ctx.db.execute(
         "INSERT INTO revisions VALUES (?,?,?,?,?,?,?,?)",
         (
@@ -183,6 +183,13 @@ def save_revision(ctx, order_id, number, plan, rows):
             "INSERT INTO nights VALUES (?,?,?,?,?)",
             (order_id, number, night["day"], night["price"], allocation),
         )
+
+    # 逐晚记录依赖方案外键。先插入方案，再在同一事务内确定本版的最终时间。
+    ctx.refresh_time()
+    ctx.db.execute(
+        "UPDATE revisions SET saved=? WHERE order_id=? AND number=?",
+        (stamp(ctx.now), order_id, number),
+    )
 
 
 def create(ctx, data):
@@ -214,6 +221,11 @@ def create(ctx, data):
         ),
     )
     save_revision(ctx, oid, 1, plan, rows)
+    require(plan["arrival"] >= ctx.now.date().isoformat(), "入住日期不能早于今天")
+    ctx.db.execute(
+        "UPDATE orders SET created=?,deadline=? WHERE id=?",
+        (stamp(ctx.now), deadline(ctx.now, plan["arrival"]), oid),
+    )
     result = scoped(ctx, oid)
     record_event(ctx, result, "提交预订")
     return result
@@ -252,6 +264,8 @@ def amend_plan(ctx, data):
     guests, contact, number = guest_info(data, plan["snapshot"], order)
     revision = order["revision"] + 1
     save_revision(ctx, order["id"], revision, plan, rows)
+    editable(ctx, order)
+    require(plan["arrival"] > ctx.now.date().isoformat(), "新方案的入住日须晚于今天")
     ctx.db.execute(
         "UPDATE orders SET room_id=?,arrival=?,departure=?,guests=?,contact=?,phone=?,status=?,"
         "version=version+1,revision=?,deadline=? WHERE id=?",

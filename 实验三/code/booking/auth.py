@@ -123,6 +123,7 @@ def manage(ctx, data):
     uid = string(data.get("user_id"), "账号标识")
     old = account(ctx, uid)
     require(old, "账号不存在", 404)
+    ctx.hotel, ctx.target = old["hotel_id"], old["id"]
     role = data.get("role", old["role"])
     hotel = data.get("hotel_id", old["hotel_id"] if role == STAFF else None) or None
     enabled = flag(data.get("enabled", bool(old["enabled"])), "启用状态")

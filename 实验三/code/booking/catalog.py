@@ -58,6 +58,7 @@ def save_hotel(ctx, data):
     if hid:
         hotel_scope(ctx.user, hid)
         old = hotel(ctx, hid)
+        ctx.hotel = ctx.target = old["id"]
     else:
         roles(ctx.user, ADMIN)
         hid = identifier()
@@ -100,6 +101,7 @@ def save_room(ctx, data):
     old = room(ctx, rid) if rid else {}
     if old:
         hotel_scope(ctx.user, old["hotel_id"])
+        ctx.hotel, ctx.target = old["hotel_id"], old["id"]
     rid = rid or identifier()
     merged = {**old, **data}
     name = string(merged.get("name"), "房型名称")

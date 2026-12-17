@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Callable
 
 from .database import Repository
 from .domain import ADMIN, STAFF, encode, identifier, roles, stamp
@@ -16,6 +17,12 @@ class Context:
     user: dict | None = None
     target: str | None = None
     hotel: str | None = None
+    server_clock: Callable[[], datetime] | None = None
+
+    def refresh_time(self):
+        """在方案保存完成时重读同一服务端时钟，固定时间的上下文保持原值。"""
+        if self.server_clock is not None:
+            self.now = self.server_clock()
 
     def log(
         self,

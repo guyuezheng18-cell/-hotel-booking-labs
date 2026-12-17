@@ -18,6 +18,9 @@ PENDING, CONFIRMED, REJECTED, CANCELLED, STAYING, COMPLETED = (
 )
 STATUSES = (PENDING, CONFIRMED, REJECTED, CANCELLED, STAYING, COMPLETED)
 CUSTOMER, STAFF, ADMIN = "customer", "staff", "admin"
+# inventory.price 和 revisions.total 分别按 INTEGER、BIGINT 存储整数分。
+MAX_NIGHTLY_CENTS = 2**31 - 1
+MAX_TOTAL_CENTS = 2**63 - 1
 
 
 class RuleError(Exception):
@@ -119,11 +122,11 @@ def flag(value, label):
     return int(value)
 
 
-def cents(value):
-    """把以元表示的合法金额转换成整分，拒绝负数和不足一分的精度。"""
+def cents(value, *, maximum=MAX_NIGHTLY_CENTS):
+    """把元精确转为分，默认按单晚房价限额校验，整段预算可指定总价限额。"""
     try:
         amount = Decimal(str(value))
-        require(amount.is_finite() and 0 <= amount <= Decimal("21474836.47"), "金额超出范围")
+        require(amount.is_finite() and 0 <= amount <= Decimal(maximum) / 100, "金额超出范围")
         require(amount == amount.quantize(Decimal("0.01")), "金额最多保留两位小数")
         return int(amount * 100)
     except (InvalidOperation, ValueError, TypeError):

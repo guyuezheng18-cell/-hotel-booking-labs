@@ -3,7 +3,7 @@
 from itertools import groupby
 from operator import itemgetter
 
-from .domain import CUSTOMER, cents, integer, interval, require, roles, string
+from .domain import CUSTOMER, MAX_TOTAL_CENTS, cents, integer, interval, require, roles, string
 
 
 def search(ctx, data):
@@ -13,8 +13,10 @@ def search(ctx, data):
     arrival, departure = data.get("arrival"), data.get("departure")
     duration = interval(arrival, departure, ctx.now.date())
     guests = integer(data.get("guests"), "入住人数", 1)
-    low = cents(data.get("min_price", 0))
-    high = cents(data["max_price"]) if data.get("max_price") is not None else None
+    low = cents(data.get("min_price", 0), maximum=MAX_TOTAL_CENTS)
+    high = None
+    if data.get("max_price") is not None:
+        high = cents(data["max_price"], maximum=MAX_TOTAL_CENTS)
     require(high is None or low <= high, "总价下限不能超过上限")
     sort = data.get("sort", "asc")
     require(sort in ("asc", "desc"), "请选择升序或降序")

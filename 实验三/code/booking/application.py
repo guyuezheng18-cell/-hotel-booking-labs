@@ -95,7 +95,7 @@ class Application:
     """业务入口既供 Flask 使用，也允许测试使用隔离数据库和可控制的北京时间。"""
 
     def __init__(self, database, server_clock=clock):
-        """保存数据库和时钟，所有模块均在一次请求中共享实际执行时间。"""
+        """提供锁后校验和方案保存共用的服务器时钟。"""
         self.database = database
         self.clock = server_clock
 
@@ -125,7 +125,7 @@ class Application:
         action = ACTIONS.get(command)
         require(action, "未知操作", 404)
         with self.database.transaction(write=action.write) as db:
-            ctx = Context(db, self.clock())
+            ctx = Context(db, self.clock(), server_clock=self.clock)
             if action.roles:
                 ctx.user = auth.session_user(ctx, token)
             if not action.write:
@@ -150,14 +150,13 @@ class Application:
 
     def write(self, ctx, command, action, data):
         """先独立裁决已到期订单，再用保存点隔离人工操作；人工失败也保留合法超时结果。"""
+        uses_order = action.order_command or command in ("quote", "incident.contact")
         try:
             if action.roles:
                 roles(ctx.user, *action.roles)
             if ctx.user:
                 ctx.hotel = ctx.user.get("hotel_id")
-            if data.get("order_id") and (
-                action.order_command or command in ("quote", "incident.contact")
-            ):
+            if uses_order and data.get("order_id"):
                 order = order_queries.scoped(ctx, data["order_id"])
                 orders.expire(ctx, order)
             ctx.db.execute("SAVEPOINT business_command")
@@ -176,8 +175,11 @@ class Application:
         except RuleError as error:
             if isinstance(error, QuoteChanged):
                 error.details["quote"] = orders.quote(ctx, data)
-            if ctx.target and data.get("order_id") == ctx.target:
+            if uses_order and ctx.target and data.get("order_id") == ctx.target:
                 current = order_queries.scoped(ctx, ctx.target)
+                if command == "order.amend":
+                    # 若写入期间越过原截止时间，先回滚新方案，再裁决原方案的超时。
+                    current = orders.expire(ctx, current) or current
                 error.details.update(
                     status=current["status"],
                     version=current["version"],
