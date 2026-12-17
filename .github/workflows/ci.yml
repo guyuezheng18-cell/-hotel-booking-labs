@@ -1,4 +1,6 @@
 name: Hotel Booking CI
+# 让任务详情页直接显示本次运行的触发事件和分支。
+run-name: "酒店预订系统 · ${{ github.event_name }} · ${{ github.ref_name }}"
 
 # 实验代码在独立分支上开发，每次推送或更新拉取请求都要检查。
 on:
