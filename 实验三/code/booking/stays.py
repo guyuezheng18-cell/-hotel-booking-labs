@@ -22,9 +22,12 @@ def check_in(ctx, data):
     order = scoped(ctx, data.get("order_id"))
     check_version(order, data)
     require(order["status"] == CONFIRMED, "仅已确认订单可入住", 409)
-    opening = at(order["arrival"], 14)
-    closing = at(order["arrival"]) + timedelta(days=1)
-    require(opening <= ctx.now < closing, "当前不在该订单的入住办理时段", 409)
+    elapsed = ctx.now - at(order["arrival"])
+    require(
+        timedelta(hours=14) <= elapsed < timedelta(days=1),
+        "当前不在该订单的入住办理时段",
+        409,
+    )
     return register_arrival(ctx, order)
 
 

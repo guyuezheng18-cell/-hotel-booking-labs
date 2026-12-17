@@ -132,7 +132,7 @@ class Order:
         """给出当前订单应执行的自动事件，未到期则返回空值。"""
         if self.status == PENDING and stamp(now) >= self.deadline:
             return "确认超时"
-        if self.status == CONFIRMED and now >= at(self.arrival) + timedelta(days=1):
+        if self.status == CONFIRMED and now - at(self.arrival) >= timedelta(days=1):
             return "未到店取消"
         return None
 

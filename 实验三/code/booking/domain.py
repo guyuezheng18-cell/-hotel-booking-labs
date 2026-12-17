@@ -82,8 +82,15 @@ def interval(start, end, today=None):
 
 
 def deadline(now, arrival):
-    """确认截止取提交后半小时与入住日次日零点中的较早值。"""
-    return stamp(min(now + timedelta(minutes=30), at(arrival) + timedelta(days=1)))
+    """先比较距两个时限的时长，只构造较早的截止时刻。"""
+    start = at(arrival)
+    try:
+        submitted = now.astimezone(BEIJING)
+        # 入住日可能已经是日历最后一天，不能先构造次日零点。
+        until_midnight = timedelta(days=1) - (submitted - start)
+        return stamp(submitted + min(timedelta(minutes=30), until_midnight))
+    except OverflowError:
+        raise RuleError("确认截止时间超出支持的日期范围") from None
 
 
 def string(value, label):
